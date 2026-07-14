@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bogochicas | Comunidad Femenina</title>
+    <!-- Favicon actualizado -->
+    <link rel="icon" type="image/png" href="https://i.ibb.co/xK8wb1YF/bogochicas.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            pink: '#ec4899',   // Rosa principal
+                            purple: '#a855f7', // Morado secundario
+                            dark: '#000000',
+                            zinc850: '#1f1f22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: #000000; 
+            color: #F4F4F5; 
+            overflow-x: hidden; 
+        }
+
+        /* Animaciones Base */
+        @keyframes float { 
+            0% { transform: translateY(0px); } 
+            50% { transform: translateY(-12px); } 
+            100% { transform: translateY(0px); } 
+        }
+        .animate-float { animation: float 5s ease-in-out infinite; }
+
+        @keyframes glow { 
+            0% { opacity: 0.15; } 
+            50% { opacity: 0.4; } 
+            100% { opacity: 0.15; } 
+        }
+        .glow-effect { animation: glow 4s ease-in-out infinite; }
+
+        /* Animaciones de Entrada (Scroll) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Utilidades Visuales Adaptadas a Bogochicas */
+        .text-glow-pink {
+            text-shadow: 0 0 15px rgba(236, 72, 153, 0.6), 0 0 30px rgba(236, 72, 153, 0.3);
+        }
+        .glass-card { 
+            background: linear-gradient(145deg, rgba(39, 39, 42, 0.7) 0%, rgba(24, 24, 27, 0.9) 100%); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+        }
+        .glass-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 40px -12px rgba(236, 72, 153, 0.15); /* Sombra rosa/morada */
+        }
+
+        /* Estilos Calculadora adaptados */
+        .number-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+        }
+
+        /* Personalización del input range */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ec4899; /* Color brand-pink oficial */
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #27272a; /* bg-zinc-800 */
+            border-radius: 2px;
+        }
+        
+        /* Estilos Salón de la Fama Femenino */
+        .legacy-rank-1 { background: linear-gradient(90deg, rgba(236, 72, 153, 0.15) 0%, transparent 100%); border-left: 3px solid #ec4899; }
+        .legacy-rank-2 { background: linear-gradient(90deg, rgba(228, 228, 231, 0.08) 0%, transparent 100%); border-left: 3px solid #E4E4E7; }
+        .legacy-rank-3 { background: linear-gradient(90deg, rgba(168, 85, 247, 0.15) 0%, transparent 100%); border-left: 3px solid #a855f7; }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-pink selection:text-white">
+
+    <header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+        <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center relative z-50">
+            <div class="flex items-center gap-3">
+                <img src="https://i.ibb.co/qLYvYCrT/Logotipos-Eventos.png" alt="Logo Bogochicas" class="h-10 w-auto drop-shadow-lg object-contain">
+                <div>
+                    <span class="font-black tracking-tighter text-lg leading-none block bg-gradient-to-r from-brand-pink to-brand-purple bg-clip-text text-transparent">BOGOCHICAS</span>
+                    <span class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest block">Ciclismo Femenino</span>
+                </div>
+            </div>
+            
+            <!-- Navegación escritorio -->
+            <div class="space-x-8 font-bold text-xs uppercase tracking-widest hidden md:block">
+                <a href="#calculadora" class="text-zinc-400 hover:text-brand-pink transition-colors">Calculadora</a>
+                <a href="#reto-vol2" class="text-zinc-400 hover:text-brand-purple transition-colors">Salón de la Fama</a>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <a href="https://www.instagram.com/bogochicas/" target="_blank" class="text-white hover:text-brand-pink transition-colors md:ml-4 group">
+                    <i class="fa-brands fa-instagram text-xl group-hover:scale-110 transition-transform"></i>
+                </a>
+                <!-- Botón Menú Móvil -->
+                <button id="mobile-menu-btn" class="md:hidden text-white hover:text-brand-pink relative z-[60] p-1"><i class="fa-solid fa-bars text-xl"></i></button>
+            </div>
+        </nav>
+
+        <!-- Contenedor Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-10 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-20px]">
+            <a href="#calculadora" class="mobile-link text-3xl font-black uppercase tracking-widest text-white hover:text-brand-pink transition-colors">Calculadora</a>
+            <a href="#reto-vol2" class="mobile-link text-3xl font-black uppercase tracking-widest text-white hover:text-brand-purple transition-colors">Salón de la Fama</a>
+            <a href="https://www.instagram.com/bogochicas/" target="_blank" class="mobile-link mt-8 inline-flex items-center gap-3 border border-white/20 px-8 py-3 rounded-full text-white font-bold hover:bg-brand-pink hover:border-brand-pink transition-colors">
+                <i class="fa-brands fa-instagram text-xl"></i> Instagram
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="min-h-screen flex flex-col justify-center items-center text-center px-6 pt-20 relative overflow-hidden">
+            <!-- Background Glows adaptados -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-pink/20 blur-[120px] rounded-full pointer-events-none"></div>
+            
+            <div class="relative group mb-8 reveal">
+                <div class="absolute -inset-10 bg-gradient-to-r from-brand-pink to-brand-purple rounded-full blur-3xl glow-effect opacity-30"></div>
+                <!-- Símbolo o Logo Principal Central -->
+                <img src="https://i.ibb.co/xK8wb1YF/bogochicas.png" alt="Símbolo Bogochicas" class="relative w-40 md:w-48 h-auto animate-float drop-shadow-2xl">
+            </div>
+            <h1 class="text-6xl md:text-9xl font-black mb-6 leading-none tracking-tighter reveal" style="transition-delay: 100ms;">
+                BOGO<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-pink to-brand-purple text-glow-pink">CHICAS</span>
+            </h1>
+            <p class="text-base md:text-lg text-zinc-400 mb-10 max-w-xl reveal" style="transition-delay: 200ms;">
+                Comunidad oficial de ciclismo femenino en Bogotá. Empoderando mujeres en la vía, compartiendo rutas y rompiendo límites sobre dos ruedas.
+            </p>
+
+            <!-- Familia BOGO -->
+            <div class="reveal w-full max-w-3xl mx-auto flex flex-col items-center gap-6 mb-10" style="transition-delay: 250ms;">
+                <div class="flex flex-wrap items-center justify-center gap-6 md:gap-8">
+                    <!-- Bogochicas (Destacado) -->
+                    <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="hover:opacity-100 transition-all scale-110">
+                        <img src="https://i.ibb.co/qLYvYCrT/Logotipos-Eventos.png" alt="Bogochicas" class="h-8 md:h-10 w-auto object-contain opacity-100 drop-shadow-[0_0_10px_rgba(236,72,153,0.5)] transition-all" />
+                    </a>
+                    <!-- Otros de la familia -->
+                    <a href="https://bogofija.netlify.app/" target="_blank" rel="noopener noreferrer" class="hover:opacity-100 transition-all">
+                        <img src="https://i.ibb.co/99R1NsRX/Logo-Bogofija-2021.png" alt="Bogofija" class="h-8 md:h-10 w-auto object-contain opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                    </a>
+                    <a href="https://bogoruta.netlify.app/" target="_blank" rel="noopener noreferrer" class="hover:opacity-100 transition-all">
+                        <img src="https://i.ibb.co/cK1KpZbK/bogoruta.png" alt="Bogoruta" class="h-8 md:h-10 w-auto object-contain opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
+                    </a>
+                    <a href="https://bogomtb.netlify.app/" target="_blank" rel="noopener noreferrer" class="hover:opacity-100 transition-all">
+                        <img src="https://i.ibb.co/Q3FqNsjH/bogo-MTB.png" alt="Bogo MTB" class="h-8 md:h-10 w-auto object-contain opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all" />
+                    </a>
+                </div>
+
+                <!-- Grupo WhatsApp Femenino -->
+                <div>
+                    <a href="https://chat.whatsapp.com/DiHHDrhbLuj9ozmi9WDKll" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3 bg-[#25D366] hover:bg-[#20bd5a] text-black font-extrabold text-sm rounded-full transition-all transform hover:scale-105 shadow-lg shadow-[#25D366]/20">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Grupo WhatsApp Chicas</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="#calculadora" class="reveal bg-gradient-to-r from-brand-pink to-brand-purple text-white font-black px-8 py-4 rounded-full uppercase hover:brightness-110 transition-all transform hover:scale-105 active:scale-95 text-sm md:text-base shadow-[0_0_20px_rgba(236,72,153,0.4)]" style="transition-delay: 350ms;">
+                Herramientas
+            </a>
+        </section>
+
+        <section id="calculadora" class="py-24 px-6 border-t border-zinc-900 bg-[#09090b] relative z-10 text-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center space-y-4 mb-16 reveal">
+                    <div class="inline-flex items-center px-4 py-1.5 mb-2 rounded-full bg-zinc-900 border border-brand-pink/30 text-xs font-bold uppercase tracking-widest text-brand-pink">
+                        <i class="fa-solid fa-calculator mr-2"></i> Herramienta Bogochicas
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tighter">Calculadora de <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-pink to-brand-purple text-glow-pink">Rendimiento</span></h2>
+                    <p class="text-zinc-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+                        Ajusta la relación de transmisión de tu bicicleta. Selecciona un puerto para evaluar su compatibilidad con tu configuración, optimiza tu esfuerzo y mide tu avance por cada pedalada.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Panel de controles -->
+                    <div class="lg:col-span-5 glass-card p-8 rounded-3xl relative overflow-hidden reveal">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-brand-purple/20 blur-2xl rounded-bl-full pointer-events-none"></div>
+
+                        <div class="space-y-8 relative z-10">
+                            <div class="space-y-3">
+                                <label class="text-xs font-bold uppercase tracking-wider text-brand-pink flex items-center">
+                                    <i class="fa-solid fa-map-location-dot mr-2"></i> 1. Selecciona tu Ruta
+                                </label>
+                                <div class="relative">
+                                    <select id="port-selector" onchange="updateCalculator()" class="w-full bg-zinc-900 border border-zinc-800 text-white text-sm rounded-xl focus:ring-brand-pink focus:border-brand-pink block p-4 appearance-none cursor-pointer outline-none transition-all">
+                                        <option value="none">Ruta Libre (Sin puerto específico)</option>
+                                        <optgroup label="Cundinamarca">
+                                            <option value="romeral">Romeral (10 KM)</option>
+                                            <option value="lavega">La Vega al Vino (28 KM)</option>
+                                            <option value="patios">Patios desde Arepas (14 KM)</option>
+                                            <option value="sumapaz">Sumapaz (30 KM)</option>
+                                        </optgroup>
+                                        <optgroup label="Fuera de Cundinamarca">
+                                            <option value="letras">Alto de Letras (81 KM)</option>
+                                            <option value="sifon">Alto El Sifón (84 KM)</option>
+                                        </optgroup>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-brand-pink">
+                                        <i class="fa-solid fa-chevron-down text-sm"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-6 pt-6 border-t border-zinc-800/50">
+                                <label class="text-xs font-bold uppercase tracking-wider text-brand-pink flex items-center">
+                                    <i class="fa-solid fa-gear mr-2"></i> 2. Configura tu Bici
+                                </label>
+                                
+                                <div class="space-y-3 bg-black/40 p-5 rounded-2xl border border-zinc-800/50">
+                                    <div class="flex justify-between items-end">
+                                        <span class="text-sm font-semibold text-zinc-300">Plato delantero</span>
+                                        <span id="chainring-val" class="text-3xl font-black text-white number-transition tracking-tighter">47T</span>
+                                    </div>
+                                    <input type="range" id="chainring" min="34" max="53" value="47" class="w-full" oninput="updateCalculator()">
+                                </div>
+
+                                <div class="space-y-3 bg-black/40 p-5 rounded-2xl border border-zinc-800/50">
+                                    <div class="flex justify-between items-end">
+                                        <span class="text-sm font-semibold text-zinc-300">Piñón trasero (Pacha)</span>
+                                        <span id="cog-val" class="text-3xl font-black text-white number-transition tracking-tighter">17T</span>
+                                    </div>
+                                    <input type="range" id="cog" min="11" max="32" value="17" class="w-full" oninput="updateCalculator()">
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3 pt-6 border-t border-zinc-800/50">
+                                <label class="text-xs font-bold uppercase tracking-wider text-brand-pink flex items-center">
+                                    <i class="fa-solid fa-shoe-prints mr-2"></i> 3. Estilo de Frenado (Fija)
+                                </label>
+                                <div class="flex bg-black rounded-xl p-1.5 border border-zinc-800">
+                                    <button id="btn-single-skid" onclick="setAmbiMode(false)" class="flex-1 py-2.5 text-xs font-bold uppercase rounded-lg bg-zinc-800 text-white shadow transition-all">Un Pie</button>
+                                    <button id="btn-ambi-skid" onclick="setAmbiMode(true)" class="flex-1 py-2.5 text-xs font-bold uppercase rounded-lg text-zinc-500 hover:text-white transition-all bg-transparent">Ambidextro</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel de resultados -->
+                    <div class="lg:col-span-7 flex flex-col gap-6 reveal" style="transition-delay: 200ms;">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="glass-card p-6 rounded-3xl flex flex-col justify-between transition-all group">
+                                <span class="text-[10px] font-bold uppercase text-zinc-400 tracking-widest flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-line text-brand-pink group-hover:scale-110 transition-transform"></i> Dureza de Relación
+                                </span>
+                                <div class="mt-4 flex items-end gap-2">
+                                    <span id="res-ratio" class="text-6xl font-black text-brand-pink number-transition tracking-tighter">2.76</span>
+                                </div>
+                                <div class="mt-4 h-1.5 w-full bg-black rounded-full overflow-hidden">
+                                    <div id="ratio-bar" class="h-full bg-gradient-to-r from-brand-pink to-brand-purple transition-all duration-500" style="width: 50%"></div>
+                                </div>
+                                <p id="ratio-feedback" class="text-xs text-zinc-400 mt-3 font-medium">Relación versátil. Buen equilibrio.</p>
+                            </div>
+
+                            <div class="glass-card p-6 rounded-3xl flex flex-col justify-between transition-all group">
+                                <span class="text-[10px] font-bold uppercase text-zinc-400 tracking-widest flex items-center gap-2">
+                                    <i class="fa-solid fa-ruler-horizontal text-brand-purple group-hover:scale-110 transition-transform"></i> Avance por Pedalada
+                                </span>
+                                <div class="mt-4 flex items-end gap-2">
+                                    <span id="res-dev" class="text-6xl font-black text-white number-transition tracking-tighter">5.80</span>
+                                    <span class="text-sm text-zinc-500 mb-2 font-mono font-bold">m</span>
+                                </div>
+                                <p class="text-xs text-zinc-400 mt-auto pt-4 font-medium">Metros avanzados por revolución (Llanta 700x25c).</p>
+                            </div>
+                        </div>
+
+                        <!-- Skid Patches adaptado para Bogochicas (estético) -->
+                        <div class="glass-card p-6 sm:p-8 rounded-3xl flex-1 flex flex-col sm:flex-row items-center gap-8 transition overflow-hidden relative border border-brand-pink/20 bg-brand-pink/5">
+                            <div class="flex-1 space-y-2 z-10 w-full text-center sm:text-left">
+                                <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-black rounded border border-zinc-800 mb-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-pink animate-pulse"></span>
+                                    <span class="text-[10px] font-bold tracking-widest text-zinc-400 uppercase">Análisis de Llanta</span>
+                                </div>
+                                <h4 class="text-3xl font-black uppercase tracking-tight">Puntos Derrape: <span id="res-skids" class="text-brand-pink number-transition">17</span></h4>
+                                <p class="text-sm text-zinc-400 leading-relaxed max-w-sm mx-auto sm:mx-0">
+                                    Puntos donde la llanta rozará al frenar en piñón fijo. <br>
+                                    <span id="skid-warning" class="text-brand-purple font-bold mt-1 block">Excelente distribución.</span>
+                                </p>
+                            </div>
+                            
+                            <div class="relative w-40 h-40 flex-shrink-0 z-10 mx-auto">
+                                <svg class="absolute inset-0 w-full h-full transform -rotate-90 drop-shadow-[0_0_12px_rgba(236,72,153,0.3)]" id="skid-diagram-svg"></svg>
+                                <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                    <i class="fa-solid fa-bicycle text-2xl text-zinc-800 opacity-60"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recomendación de Puerto Dinámica -->
+                        <div id="port-recommendation" class="hidden bg-pink-500/10 border border-pink-500/30 p-5 rounded-2xl items-start gap-4 transition-all">
+                            <div class="bg-brand-pink p-2.5 rounded-xl text-white shadow-lg shadow-pink-500/20">
+                                <i class="fa-solid fa-lightbulb text-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-black text-white uppercase tracking-wide" id="rec-title">Tips de Ruta</h5>
+                                <p class="text-sm text-zinc-300 mt-1 leading-relaxed" id="rec-text">Selecciona una ruta para ver consejos adaptados.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reto-vol2" class="py-24 px-4 sm:px-6 lg:px-8 bg-[#000000] relative border-t border-zinc-900 min-h-screen flex items-center">
+            <!-- Detalles de fondo -->
+            <div class="absolute top-0 right-0 w-full h-full bg-gradient-to-b from-brand-purple/5 to-transparent pointer-events-none"></div>
+
+            <div class="max-w-4xl mx-auto relative z-10 w-full">
+                <div class="text-center mb-16 reveal">
+                    <div class="inline-flex items-center px-4 py-1 rounded-full bg-zinc-900 border border-brand-pink/30 text-[10px] font-bold uppercase tracking-widest text-brand-pink mb-4 shadow-[0_0_10px_rgba(236,72,153,0.2)]">
+                        <i class="fa-solid fa-trophy mr-2"></i> Salón de la Fama
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-black mb-4 uppercase tracking-tighter text-white">
+                        Resultados Oficiales <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-pink to-brand-purple">Mujeres 2025</span>
+                    </h2>
+                    <p class="text-zinc-400 text-sm max-w-xl mx-auto font-medium leading-relaxed">
+                        Honor a las mujeres que dominaron las montañas en nuestra última edición. Fuerza, constancia y pasión por el ciclismo.
+                    </p>
+                </div>
+
+                <div class="relative reveal" style="transition-delay: 100ms;">
+                    <!-- Contenedor único para la categoría mujeres (centrado) -->
+                    <div id="col-mujeres" class="max-w-xl mx-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-24 px-6 bg-gradient-to-r from-brand-pink to-brand-purple text-white relative z-10 overflow-hidden">
+            <div class="max-w-7xl mx-auto relative z-10 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Text Content (Left Side) -->
+                    <div class="text-center lg:text-left">
+                        <h2 class="text-4xl md:text-6xl font-black mb-6 uppercase tracking-tighter drop-shadow-lg">Únete a la Manada</h2>
+                        <p class="text-lg font-medium mb-10 max-w-xl mx-auto lg:mx-0 opacity-90 drop-shadow-sm">
+                            Conéctate con más mujeres apasionadas por la bicicleta, entérate de nuestros entrenamientos y próximos eventos.
+                        </p>
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" class="inline-flex items-center gap-3 bg-black text-white px-8 py-4 rounded-full font-black text-lg hover:bg-zinc-800 transition-all transform hover:scale-105 hover:-translate-y-1 shadow-2xl">
+                            <i class="fa-brands fa-instagram text-2xl text-brand-pink"></i> @BOGOCHICAS
+                        </a>
+                    </div>
+
+                    <!-- Image Grid (Right Side) -->
+                    <div class="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4 relative z-10">
+                        <!-- Imagen 1 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/DfzKQK96/bogochicas-3.jpg" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <!-- Imagen 2 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/GQRTF3Kj/bogochicas-2.jpg" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <!-- Imagen 3 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/6c1vHyRP/bogochicas-4.jpg" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <!-- Imagen 4 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/BmLF3nr/bogochicas-1.jpg" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <!-- Imagen 5 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/3ycDqFx4/bogochicas-2024-2.png" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <!-- Imagen 6 -->
+                        <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="relative group overflow-hidden rounded-xl aspect-square block bg-zinc-900 cursor-pointer shadow-lg border border-white/10">
+                            <img src="https://i.ibb.co/27WX0TNg/bogochicas-2024-1.png" alt="Instagram Bogochicas" class="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110 group-hover:opacity-50">
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <i class="fa-brands fa-instagram text-white text-4xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Decals bg -->
+            <i class="fa-solid fa-person-biking absolute -left-10 -bottom-10 text-[250px] text-black/10 -rotate-12 pointer-events-none z-0"></i>
+        </section>
+
+    </main>
+
+    <footer class="py-12 px-6 bg-black border-t border-zinc-900 text-center relative z-10">
+        
+        <div class="flex justify-center mb-8">
+             <img src="https://i.ibb.co/qLYvYCrT/Logotipos-Eventos.png" alt="Logo Bogochicas" class="h-14 w-auto object-contain opacity-80">
+        </div>
+        
+        <!-- Ubicación y Correo -->
+        <p class="text-zinc-500 text-sm mb-2 font-medium">Bogotá, Colombia</p>
+        <a href="mailto:bogopublica@gmail.com" class="text-zinc-300 hover:text-brand-pink font-bold block mb-8 transition-colors">bogopublica@gmail.com</a>
+        
+        <!-- REDES SOCIALES -->
+        <div class="flex justify-center items-center gap-6 mb-8">
+            <a href="https://www.tiktok.com/@bogofija" target="_blank" rel="noopener noreferrer" class="text-zinc-600 hover:text-brand-pink text-xl transition-colors" aria-label="TikTok">
+                <i class="fa-brands fa-tiktok"></i>
+            </a>
+            <a href="https://www.strava.com/clubs/bogochicas" target="_blank" rel="noopener noreferrer" class="text-zinc-600 hover:text-brand-pink text-xl transition-colors" aria-label="Strava">
+                <i class="fa-brands fa-strava"></i>
+            </a>
+            <a href="https://www.instagram.com/bogochicas/" target="_blank" rel="noopener noreferrer" class="text-zinc-600 hover:text-brand-pink text-xl transition-colors" aria-label="Instagram">
+                <i class="fa-brands fa-instagram"></i>
+            </a>
+        </div>
+        
+        <!-- Copyright -->
+        <p class="text-zinc-700 text-[10px] font-bold tracking-widest uppercase">&copy; 2023 by BOGOCHICAS</p>
+    </footer>
+
+    <script>
+        // --- 1. ANIMACIONES SCROLL ---
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            
+            // Inicializar vistas
+            updateCalculator(); 
+            renderSalonFamaMujeres();
+            initMobileMenu(); // <- Añadido: inicializar menú móvil
+        });
+
+        // --- 1.5. LÓGICA MENÚ MÓVIL (NUEVO) ---
+        function initMobileMenu() {
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+            const icon = mobileBtn.querySelector('i');
+            let isMenuOpen = false;
+
+            function toggleMenu() {
+                isMenuOpen = !isMenuOpen;
+                if (isMenuOpen) {
+                    // Mostrar Menú
+                    mobileMenu.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+                    mobileMenu.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark'); // Cambia a X
+                    document.body.style.overflow = 'hidden'; // Evita el scroll trasero
+                } else {
+                    // Ocultar Menú
+                    mobileMenu.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars'); // Cambia a hamburguesa
+                    document.body.style.overflow = ''; // Permite el scroll trasero
+                }
+            }
+
+            if (mobileBtn) {
+                mobileBtn.addEventListener('click', toggleMenu);
+            }
+            // Asigna el cierre de menú a cada opción
+            mobileLinks.forEach(link => link.addEventListener('click', toggleMenu));
+        }
+
+        // --- 2. LÓGICA CALCULADORA DE RENDIMIENTO ---
+        let isAmbi = false;
+
+        function gcd(a, b) {
+            return b ? gcd(b, a % b) : a;
+        }
+
+        function animateNumber(elementId, newValue) {
+            const el = document.getElementById(elementId);
+            if(el && el.innerText !== newValue.toString()) {
+                el.classList.add('scale-110');
+                el.innerText = newValue;
+                setTimeout(() => {
+                    el.classList.remove('scale-110');
+                }, 300);
+            }
+        }
+
+        function updateCalculator() {
+            const chainringEl = document.getElementById('chainring');
+            const cogEl = document.getElementById('cog');
+            const portSelector = document.getElementById('port-selector');
+            
+            if(!chainringEl || !cogEl || !portSelector) return;
+
+            const chainring = parseInt(chainringEl.value);
+            const cog = parseInt(cogEl.value);
+            const portId = portSelector.value;
+            
+            document.getElementById('chainring-val').innerText = chainring + "T";
+            document.getElementById('cog-val').innerText = cog + "T";
+            
+            // Cálculo Ratio
+            const ratio = (chainring / cog).toFixed(2);
+            animateNumber('res-ratio', ratio);
+            
+            // Barra Visual (Pink/Purple)
+            const minRatio = 1.0; 
+            const maxRatio = 4.0; 
+            let ratioPercent = ((ratio - minRatio) / (maxRatio - minRatio)) * 100;
+            ratioPercent = Math.max(0, Math.min(100, ratioPercent));
+            document.getElementById('ratio-bar').style.width = ratioPercent + '%';
+
+            // Retroalimentación
+            let feedback = "";
+            if(ratio < 2.0) feedback = "Relación ultra blanda. Ideal para subir paredes.";
+            else if(ratio < 2.5) feedback = "Excelente para montaña empinada.";
+            else if(ratio < 2.9) feedback = "Relación versátil. Buen equilibrio para rodar y escalar.";
+            else if(ratio < 3.2) feedback = "Relación dura. Exige potencia en subidas.";
+            else feedback = "Muy dura. Ideal solo para planos o descensos.";
+            document.getElementById('ratio-feedback').innerText = feedback;
+
+            // Desarrollo (Rueda estándar 700x25c)
+            const development = (ratio * 2.105).toFixed(2); 
+            animateNumber('res-dev', development);
+            
+            // Skid Patches
+            const g = gcd(chainring, cog);
+            let skidPatches = cog / g;
+            if (isAmbi && ((chainring / g) % 2 !== 0)) {
+                skidPatches *= 2;
+            }
+            
+            animateNumber('res-skids', skidPatches);
+            
+            const warningEl = document.getElementById('skid-warning');
+            if(warningEl) {
+                if (skidPatches <= 2) {
+                    warningEl.innerText = "Cuidado. Desgaste en muy pocos puntos.";
+                    warningEl.className = "text-red-500 font-bold mt-1 block";
+                } else if (skidPatches <= 6) {
+                    warningEl.innerText = "Desgaste moderado. Rota la llanta seguido.";
+                    warningEl.className = "text-orange-400 font-medium mt-1 block";
+                } else {
+                    warningEl.innerText = "Excelente distribución del frenado.";
+                    warningEl.className = "text-brand-purple font-bold mt-1 block";
+                }
+            }
+
+            renderSkidSVG(skidPatches);
+            updatePortRecommendation(portId, ratio);
+        }
+
+        function setAmbiMode(mode) {
+            isAmbi = mode;
+            const btnSingle = document.getElementById('btn-single-skid');
+            const btnAmbi = document.getElementById('btn-ambi-skid');
+            
+            if(!btnSingle || !btnAmbi) return;
+
+            if (isAmbi) {
+                btnAmbi.className = "flex-1 py-2.5 text-xs font-bold uppercase rounded-lg bg-zinc-800 text-white shadow transition-all";
+                btnSingle.className = "flex-1 py-2.5 text-xs font-bold uppercase rounded-lg text-zinc-500 hover:text-white transition-all bg-transparent";
+            } else {
+                btnSingle.className = "flex-1 py-2.5 text-xs font-bold uppercase rounded-lg bg-zinc-800 text-white shadow transition-all";
+                btnAmbi.className = "flex-1 py-2.5 text-xs font-bold uppercase rounded-lg text-zinc-500 hover:text-white transition-all bg-transparent";
+            }
+            updateCalculator();
+        }
+
+        function renderSkidSVG(patches) {
+            const svg = document.getElementById('skid-diagram-svg');
+            if(!svg) return;
+            svg.innerHTML = ''; 
+            
+            const baseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            baseCircle.setAttribute("cx", "80");
+            baseCircle.setAttribute("cy", "80");
+            baseCircle.setAttribute("r", "70");
+            baseCircle.setAttribute("fill", "none");
+            baseCircle.setAttribute("stroke", "#27272a"); 
+            baseCircle.setAttribute("stroke-width", "4");
+            svg.appendChild(baseCircle);
+            
+            const radius = 70;
+            const centerX = 80;
+            const centerY = 80;
+            const drawPatches = Math.min(patches, 100); 
+
+            for (let i = 0; i < drawPatches; i++) {
+                const angle = (i * 2 * Math.PI) / patches;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                dot.setAttribute("cx", x);
+                dot.setAttribute("cy", y);
+                dot.setAttribute("r", "6");
+                dot.setAttribute("fill", "#ec4899"); // brand-pink
+                
+                const innerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                innerDot.setAttribute("cx", x);
+                innerDot.setAttribute("cy", y);
+                innerDot.setAttribute("r", "2");
+                innerDot.setAttribute("fill", "#000000");
+                
+                svg.appendChild(dot);
+                svg.appendChild(innerDot);
+            }
+        }
+
+        function updatePortRecommendation(portId, ratio) {
+            const recContainer = document.getElementById('port-recommendation');
+            const recTitle = document.getElementById('rec-title');
+            const recText = document.getElementById('rec-text');
+            const iconContainer = recContainer.querySelector('div:first-child');
+            const iconEl = recContainer.querySelector('i');
+            
+            if(!recContainer || !recTitle || !recText) return;
+
+            if (portId === 'none') {
+                recContainer.classList.add('hidden');
+                recContainer.classList.remove('flex');
+                return;
+            }
+
+            recContainer.classList.remove('hidden');
+            recContainer.classList.add('flex');
+
+            let title = "";
+            let text = "";
+            let isWarning = false;
+
+            switch(portId) {
+                case 'romeral':
+                    title = "Tips: Romeral (El Muro)";
+                    if (ratio > 2.6) { text = "Mucha dureza para las rampas de Romeral (18%). Te recomendamos bajar de 2.5 para cuidar las rodillas chicas."; isWarning = true; }
+                    else text = "Relación ideal. Mantén cadencia constante y controla la respiración.";
+                    break;
+                case 'lavega':
+                    title = "Tips: La Vega al Vino";
+                    if (ratio < 2.5) { text = "Quizá vayas muy 'molinillo' en los falsos planos. Prueba acercarte a 2.7 para rodar mejor."; isWarning = true; }
+                    else text = "Perfecto para esta ruta de resistencia (28km). ¡A mantener el ritmo!";
+                    break;
+                case 'patios':
+                    title = "Tips: Patios";
+                    if (ratio > 2.8) { text = "Para escalar Patios, una relación superior a 2.8 exige muchísima fuerza. Si te sientes fuerte, ¡dale!"; isWarning = false; }
+                    else text = "Ratio clásico, perfecto para encontrar tu ritmo hasta la cima.";
+                    break;
+                case 'sumapaz':
+                    title = "Tips: Sumapaz";
+                    text = "Largo aliento (30km). Prioriza ir cómodas y guarden energía para el viento del páramo. ¡Abríguense bien!";
+                    break;
+                case 'letras':
+                    title = "Tips: Letras (81km)";
+                    if (ratio > 2.3) { text = "Ojo chicas: Son +5 horas de ascenso continuo. Una relación suave (menor a 2.3) protegerá tus piernas y articulaciones."; isWarning = true; }
+                    else text = "Ratio de supervivencia perfecto. Aliméntate bien y a conquistar el mito.";
+                    break;
+                case 'sifon':
+                    title = "Tips: El Sifón";
+                    text = "La altura castiga fuerte. Relación suave y llanta ancha son tus mejores aliados aquí.";
+                    break;
+            }
+
+            recTitle.innerText = title;
+            recText.innerText = text;
+
+            if(isWarning) {
+                recContainer.className = "flex bg-orange-500/10 border border-orange-500/30 p-5 rounded-2xl items-start gap-4 transition-all";
+                iconContainer.className = "bg-orange-500 p-2.5 rounded-xl text-black shadow-lg shadow-orange-500/20";
+                iconEl.className = "fa-solid fa-triangle-exclamation text-lg text-white";
+            } else {
+                recContainer.className = "flex bg-brand-pink/10 border border-brand-pink/30 p-5 rounded-2xl items-start gap-4 transition-all";
+                iconContainer.className = "bg-brand-pink p-2.5 rounded-xl text-white shadow-lg shadow-pink-500/20";
+                iconEl.className = "fa-solid fa-lightbulb text-lg";
+            }
+        }
+
+        // --- 3. LÓGICA SALÓN DE LA FAMA (SOLO MUJERES) ---
+        const salonMujeresData = [
+            { name: 'Angie Castro', points: 105, trips: 6 },
+            { name: 'Andre Hernandez', points: 84, trips: 4 },
+            { name: 'Paola Ruiz', points: 64, trips: 3 },
+            { name: 'Sara Medina', points: 20, trips: 3 },
+            { name: 'Yenny Semiyarte', points: 20, trips: 3 }
+        ];
+
+        function renderSalonFamaMujeres() {
+            const container = document.getElementById('col-mujeres');
+            
+            let html = `
+                <div class="glass-card rounded-3xl p-8 flex flex-col relative overflow-hidden group shadow-[0_0_40px_rgba(236,72,153,0.1)] border-t border-brand-pink/30">
+                    <i class="fa-solid fa-person-biking absolute -right-6 -top-6 text-[120px] text-brand-pink/5 group-hover:scale-110 transition-transform duration-700"></i>
+                    <h3 class="text-2xl font-black mb-8 text-white uppercase flex items-center justify-center border-b border-white/10 pb-4 tracking-widest">
+                        Categoría Mujeres
+                    </h3>
+                    <div class="space-y-4">
+            `;
+
+            salonMujeresData.forEach((p, idx) => {
+                const pos = idx + 1;
+                const isFirst = pos === 1;
+                const isSecond = pos === 2;
+                const isThird = pos === 3;
+                
+                const rankClass = isFirst ? 'legacy-rank-1' : isSecond ? 'legacy-rank-2' : isThird ? 'legacy-rank-3' : 'bg-white/5 border-l-[3px] border-transparent';
+                const icon = isFirst ? '👑' : isSecond ? '🥈' : isThird ? '🥉' : `<span class="text-sm font-bold text-zinc-500">#${pos}</span>`;
+                const nameColor = isFirst ? 'text-brand-pink font-black text-lg' : isSecond ? 'text-zinc-200 font-bold' : isThird ? 'text-brand-purple font-bold' : 'text-zinc-400 font-medium';
+                const pointsColor = isFirst ? 'text-brand-pink' : isThird ? 'text-brand-purple' : 'text-white';
+
+                html += `
+                    <div class="flex items-center justify-between p-4 rounded-r-2xl ${rankClass} hover:bg-white/10 transition-colors transform hover:translate-x-2 duration-300">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-8 text-center text-xl flex justify-center items-center">${icon}</div>
+                            <div>
+                                <h4 class="uppercase ${nameColor} tracking-wide">${p.name}</h4>
+                                <div class="text-[10px] text-zinc-500 uppercase tracking-widest mt-1 font-semibold">
+                                    <i class="fa-solid fa-route text-brand-pink/60 mr-1"></i>${p.trips} Rutas Completadas
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black ${pointsColor} drop-shadow-md">${p.points}</div>
+                            <div class="text-[9px] uppercase text-zinc-500 font-bold tracking-widest">Puntos</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
